@@ -1,0 +1,33 @@
+# Same model as baseline.yaml, but the softmax(QK^T)V core runs in PyTorch's
+# fused kernel. Same parameters and maths: use it to check your attention
+# (losses should match) and to see the speed difference.
+# Check its size against the budget with:
+#     python -m harness.budget configs/models/baseline_fused.yaml
+
+name: baseline-fused        # label used in results tables
+model: baseline              # key in models/__init__.py MODELS
+kwargs:
+  attention: fused           # PyTorch fused kernel around your projections (see models/fused_attention.py)
+  d_model: 512
+  num_heads: 8
+  num_layers: 8
+  d_ff: 2112                 # 4.125 x d_model: nudged up from 2048 to land on the 30M budget
+  norm: pre
+  tie_embeddings: true
+
+# Memory only, not fairness: the harness's batch of 64 windows is split into
+# micro-batches of this size and the gradients are summed, so the maths is the
+# same for any value that divides 64. Lower it if you run out of GPU memory.
+micro_batch_size: 16
+
+# Charge this run the FLOPs of the plain version of the same model, so it gets
+# exactly the same number of steps and only the wall-clock time differs.
+# (Flash attention recomputes scores in the backward pass, which the FLOP
+# counter would otherwise bill as extra work.)
+count_flops_with:
+  attention: mine
+
+# Settings you may tune per architecture (only lr for now). Sweep it for every
+# model the same way, for example {3e-4, 1e-3, 3e-3}, and compare the best of
+# each.
+overrides: {}

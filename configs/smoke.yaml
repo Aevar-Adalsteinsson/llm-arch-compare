@@ -1,0 +1,34 @@
+# A tiny harness for checking that everything runs, in a couple of minutes on
+# a CPU. Its results mean nothing; never compare them with the main harness.
+
+name: smoke
+
+data:
+  dataset: tinystories
+  dir: data/tinystories
+  vocab_size: 8192
+  tokenizer_train_bytes: 100000000
+
+budget:
+  target_params: 1000000
+  tolerance: 0.01
+  flops_budget: 2.0e+13
+
+training:
+  seq_len: 128
+  batch_size: 16
+  lr: 3.0e-3
+  betas: [0.9, 0.95]
+  weight_decay: 0.1
+  grad_clip: 1.0
+  warmup_frac: 0.05
+  min_lr_frac: 0.1
+
+eval:
+  every_frac: 0.25
+  val_tokens: 50000
+  sample_tokens: 30
+  probes:
+    - "Once upon a time"
+
+seeds: [0]
