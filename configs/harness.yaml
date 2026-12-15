@@ -1,0 +1,39 @@
+# The frozen harness: every run that is compared shares exactly these settings.
+# Each result records a hash of this file's contents, and harness.compare
+# refuses to put runs with different hashes in one table. If you change
+# anything here, old results are no longer comparable: rerun them.
+
+name: main
+
+data:
+  dataset: tinystories          # TinyStoriesV2 (GPT-4 generated), see README for why
+  dir: data/tinystories          # downloaded text, tokenizer and token files go here
+  vocab_size: 8192               # our own byte-level BPE, shared by every model
+  tokenizer_train_bytes: 100000000   # train the tokenizer on the first 100 MB of train text
+
+budget:
+  target_params: 30000000        # ALL parameters, embeddings included (tied weights count once)
+  tolerance: 0.01                # a model more than 1% off the target is refused
+  flops_budget: 1.0e+17          # training FLOPs (forward + backward), the compute budget
+
+training:
+  seq_len: 512                   # tokens per training window
+  batch_size: 64                 # windows per optimizer step = 32768 tokens per step
+  lr: 1.0e-3                     # default peak learning rate (a model config may override it)
+  betas: [0.9, 0.95]
+  weight_decay: 0.1              # on weight matrices only, not on biases or norms
+  grad_clip: 1.0
+  warmup_frac: 0.02              # linear warmup over the first 2% of steps
+  min_lr_frac: 0.1               # cosine decay down to 10% of peak
+
+eval:
+  every_frac: 0.1                # validation loss after every 10% of the compute budget
+  val_tokens: 1000000            # tokens used for those periodic checks
+  sample_tokens: 80              # tokens to generate for each probe prompt
+  probes:                        # fixed prompts, greedy-decoded at the end of every run
+    - "Once upon a time"
+    - "Lily wanted to"
+    - "The dog saw a big"
+    - "Tom and his mom went to the"
+
+seeds: [0, 1, 2]                 # run every model with each of these

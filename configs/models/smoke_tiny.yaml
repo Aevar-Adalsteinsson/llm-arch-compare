@@ -1,0 +1,14 @@
+# A ~1M-parameter baseline for configs/smoke.yaml only: checks that data,
+# training, evaluation and results all work, in a minute or two on a CPU.
+#     python -m harness.train configs/models/smoke_tiny.yaml --harness configs/smoke.yaml
+
+name: smoke-tiny
+model: baseline
+kwargs:
+  attention: mine
+  d_model: 96
+  num_heads: 4
+  num_layers: 2
+  d_ff: 352
+micro_batch_size: 16
+overrides: {}

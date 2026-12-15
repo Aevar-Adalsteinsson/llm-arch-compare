@@ -1,0 +1,7 @@
+# Install PyTorch with CUDA first, following https://pytorch.org/get-started/locally/
+# (pick your OS, pip, and a CUDA version), then: pip install -r requirements.txt
+torch>=2.4
+numpy
+pyyaml
+tokenizers
+pytest
