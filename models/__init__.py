@@ -8,20 +8,32 @@ Model registry. To add an architecture:
 """
 
 from models.baseline import DecoderOnlyTransformer
+from models.gpt import GPTStyleTransformer
 
 
-def build_baseline(vocab_size, max_seq_len, attention="mine", **kwargs):
+def attention_class(attention):
     if attention == "mine":
         from attention.attention import MultiHeadAttention as attention_cls
     elif attention == "fused":
         from models.fused_attention import FusedMultiHeadAttention as attention_cls
     else:
         raise ValueError(f"attention must be 'mine' or 'fused', got {attention!r}")
-    return DecoderOnlyTransformer(vocab_size, max_seq_len, attention_cls=attention_cls, **kwargs)
+    return attention_cls
+
+
+def build_baseline(vocab_size, max_seq_len, attention="mine", **kwargs):
+    return DecoderOnlyTransformer(vocab_size, max_seq_len,
+                                  attention_cls=attention_class(attention), **kwargs)
+
+
+def build_gpt(vocab_size, max_seq_len, attention="mine", **kwargs):
+    return GPTStyleTransformer(vocab_size, max_seq_len,
+                               attention_cls=attention_class(attention), **kwargs)
 
 
 MODELS = {
     "baseline": build_baseline,
+    "gpt": build_gpt,
 }
 
 

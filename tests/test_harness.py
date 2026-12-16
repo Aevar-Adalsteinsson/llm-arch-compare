@@ -64,20 +64,22 @@ def test_flops_scale_with_size():
     assert bigger > small > 0
 
 
+@pytest.mark.parametrize("name", ["baseline", "gpt"])
 @pytest.mark.parametrize("attention", ["mine", "fused"])
-def test_model_is_causal(attention):
+def test_model_is_causal(name, attention):
     torch.manual_seed(0)
-    model = build_model("baseline", VOCAB, T, attention=attention, **SMALL).eval()
+    model = build_model(name, VOCAB, T, attention=attention, **SMALL).eval()
     x = torch.randint(0, VOCAB, (2, T))
     x2 = x.clone()
     x2[:, -1] = (x[:, -1] + 1) % VOCAB
     assert torch.allclose(model(x)[:, :-1], model(x2)[:, :-1], atol=1e-5), "model can see the future"
 
 
-def test_fused_attention_matches_yours():
+@pytest.mark.parametrize("name", ["baseline", "gpt"])
+def test_fused_attention_matches_yours(name):
     torch.manual_seed(0)
-    mine = build_model("baseline", VOCAB, T, attention="mine", **SMALL).eval()
-    fused = build_model("baseline", VOCAB, T, attention="fused", **SMALL).eval()
+    mine = build_model(name, VOCAB, T, attention="mine", **SMALL).eval()
+    fused = build_model(name, VOCAB, T, attention="fused", **SMALL).eval()
     fused.load_state_dict(mine.state_dict())
     x = torch.randint(0, VOCAB, (2, T))
     assert torch.allclose(mine(x), fused(x), atol=1e-4)
