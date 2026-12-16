@@ -1,0 +1,167 @@
+{
+  "name": "baseline-mine",
+  "run": "baseline_seed1",
+  "seed": 1,
+  "model_config": {
+    "name": "baseline-mine",
+    "model": "baseline",
+    "kwargs": {
+      "attention": "mine",
+      "d_model": 512,
+      "num_heads": 8,
+      "num_layers": 8,
+      "d_ff": 2112,
+      "norm": "pre",
+      "tie_embeddings": true
+    },
+    "micro_batch_size": 16,
+    "overrides": {},
+    "run_name": "baseline"
+  },
+  "training": {
+    "seq_len": 512,
+    "batch_size": 64,
+    "lr": 0.001,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "warmup_frac": 0.02,
+    "min_lr_frac": 0.1
+  },
+  "harness": {
+    "name": "main",
+    "hash": "51285b8c0877db09"
+  },
+  "data": {
+    "tokenizer_sha256": "534570a63f92b2d1",
+    "splits": {
+      "train": "bbbdda3d573f9c5d",
+      "val": "96ad0dd3da5a8c73",
+      "test": "a8d63f68f2006e97"
+    }
+  },
+  "budget": {
+    "params": 29939200,
+    "params_off_target": -0.0020266666666666666,
+    "flops_per_token": 204472320.0,
+    "flops_per_step": 6700148981760,
+    "steps": 14925,
+    "tokens": 489062400,
+    "train_flops": 99999723552768000
+  },
+  "epochs_seen": 0.9120055911900565,
+  "train_seconds": 10346.29097569955,
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "bf16": true,
+  "compiled": false,
+  "git_commit": "aaacc4d",
+  "curve": [
+    {
+      "step": 1492,
+      "flops": 9996622280785920,
+      "train_seconds": 1044.5038633006625,
+      "val_loss": 1.6997596267026007
+    },
+    {
+      "step": 2984,
+      "flops": 19993244561571840,
+      "train_seconds": 2078.167349100462,
+      "val_loss": 1.5192283925803782
+    },
+    {
+      "step": 4476,
+      "flops": 29989866842357760,
+      "train_seconds": 3111.1962255002,
+      "val_loss": 1.4339692217853137
+    },
+    {
+      "step": 5968,
+      "flops": 39986489123143680,
+      "train_seconds": 4144.288526799006,
+      "val_loss": 1.3805357672995726
+    },
+    {
+      "step": 7460,
+      "flops": 49983111403929600,
+      "train_seconds": 5177.570904899156,
+      "val_loss": 1.3326363060041084
+    },
+    {
+      "step": 8952,
+      "flops": 59979733684715520,
+      "train_seconds": 6210.728056098102,
+      "val_loss": 1.2943112613040824
+    },
+    {
+      "step": 10444,
+      "flops": 69976355965501440,
+      "train_seconds": 7243.709637399297,
+      "val_loss": 1.2596875771880256
+    },
+    {
+      "step": 11936,
+      "flops": 79972978246287360,
+      "train_seconds": 8276.69038679928,
+      "val_loss": 1.2326348668245428
+    },
+    {
+      "step": 13428,
+      "flops": 89969600527073280,
+      "train_seconds": 9309.63657949766,
+      "val_loss": 1.2141528540390993
+    },
+    {
+      "step": 14920,
+      "flops": 99966222807859200,
+      "train_seconds": 10342.706303699466,
+      "val_loss": 1.2033183920293498
+    },
+    {
+      "step": 14925,
+      "flops": 99999723552768000,
+      "train_seconds": 10346.29097569955,
+      "val_loss": 1.2035498001679414
+    }
+  ],
+  "final": {
+    "val": {
+      "loss": 1.2016154318110572,
+      "perplexity": 3.325484679685313,
+      "bits_per_byte": 0.42452614436558794,
+      "loss_by_position": {
+        "0-63": 1.571750679365466,
+        "64-127": 1.1853805415819205,
+        "128-191": 1.146959468630544,
+        "192-255": 1.1460351524360934,
+        "256-319": 1.1353768830311286,
+        "320-383": 1.1391604038574077,
+        "384-447": 1.145500304998293,
+        "448-511": 1.142760020587605
+      }
+    },
+    "test": {
+      "loss": 1.200630655253219,
+      "perplexity": 3.3222114323024834,
+      "bits_per_byte": 0.4244797064865872,
+      "loss_by_position": {
+        "0-63": 1.5741161163483346,
+        "64-127": 1.1867368870829715,
+        "128-191": 1.1469542453334127,
+        "192-255": 1.131697312992095,
+        "256-319": 1.136299734216862,
+        "320-383": 1.140654087686473,
+        "384-447": 1.1490948374884553,
+        "448-511": 1.139492020877147
+      }
+    }
+  },
+  "samples": {
+    "Once upon a time": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and make a big mess. One day, her mom told her to clean her room. Lily did not want to clean, but she knew she had to listen to her mom.\nAs Lily started to clean, she found a big, shiny box under her bed. She was very excited and opened the box. Inside",
+    "Lily wanted to": "Lily wanted to help the bird. She said, \"Don't worry, little bird. I will help you.\" Lily picked up the bird and put it in a safe place. She gave the bird some food and water.\nAfter a few days, the bird was happy and healthy again. It said, \"Thank you, Lily, for helping me.\" Lily smiled and said, \"You're welcome, little",
+    "The dog saw a big": "The dog saw a big tree and wanted to play near it. The dog ran to the tree and started to dig. The cat saw the dog and was scared. The cat ran away and the dog was sad.\nThe cat found a big stick and tried to snap it. But the stick was too big and the stick broke. The cat was sad and went back to the dog. The dog was sad too. They",
+    "Tom and his mom went to the": "Tom and his mom went to the store. They bought a big, red ball. Tom was very happy. He played with the ball all day. He threw it high in the sky and caught it. He was not scared anymore.\nAt the end of the day, Tom and his mom went home. Tom was tired but happy. He had a fun day with his mom. He couldn't wait to play with the big,"
+  }
+}

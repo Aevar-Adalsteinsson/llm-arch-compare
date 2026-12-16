@@ -1,0 +1,120 @@
+{
+  "name": "smoke-tiny",
+  "run": "smoke_tiny_seed0",
+  "seed": 0,
+  "model_config": {
+    "name": "smoke-tiny",
+    "model": "baseline",
+    "kwargs": {
+      "attention": "mine",
+      "d_model": 96,
+      "num_heads": 4,
+      "num_layers": 2,
+      "d_ff": 352
+    },
+    "micro_batch_size": 16,
+    "overrides": {},
+    "run_name": "smoke_tiny"
+  },
+  "training": {
+    "seq_len": 128,
+    "batch_size": 16,
+    "lr": 0.003,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "warmup_frac": 0.05,
+    "min_lr_frac": 0.1
+  },
+  "harness": {
+    "name": "smoke",
+    "hash": "82aacda571e91b54"
+  },
+  "data": {
+    "tokenizer_sha256": "534570a63f92b2d1",
+    "splits": {
+      "train": "bbbdda3d573f9c5d",
+      "val": "96ad0dd3da5a8c73",
+      "test": "a8d63f68f2006e97"
+    }
+  },
+  "budget": {
+    "params": 997952,
+    "params_off_target": -0.002048,
+    "flops_per_token": 6266880.0,
+    "flops_per_step": 12834570240,
+    "steps": 1558,
+    "tokens": 3190784,
+    "train_flops": 19996260433920
+  },
+  "epochs_seen": 0.0059501872323036355,
+  "train_seconds": 16.329823199252132,
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "bf16": true,
+  "compiled": false,
+  "git_commit": "aaacc4d",
+  "curve": [
+    {
+      "step": 390,
+      "flops": 5005482393600,
+      "train_seconds": 4.786838700179942,
+      "val_loss": 3.838171365952644
+    },
+    {
+      "step": 780,
+      "flops": 10010964787200,
+      "train_seconds": 8.66133430012269,
+      "val_loss": 3.356218453687735
+    },
+    {
+      "step": 1170,
+      "flops": 15016447180800,
+      "train_seconds": 12.500209099962376,
+      "val_loss": 3.1552509833413827
+    },
+    {
+      "step": 1558,
+      "flops": 19996260433920,
+      "train_seconds": 16.329823199252132,
+      "val_loss": 3.0745491654636004
+    }
+  ],
+  "final": {
+    "val": {
+      "loss": 3.1022187590117465,
+      "perplexity": 22.247257865375783,
+      "bits_per_byte": 1.0960020434798623,
+      "loss_by_position": {
+        "0-15": 3.3259388218400723,
+        "16-31": 3.101235900236824,
+        "32-47": 3.0708283614144904,
+        "48-63": 3.054298718775969,
+        "64-79": 3.055237296395888,
+        "80-95": 3.068368057297434,
+        "96-111": 3.067369813422995,
+        "112-127": 3.0744731027103027
+      }
+    },
+    "test": {
+      "loss": 3.0966486170401044,
+      "perplexity": 22.12368196774323,
+      "bits_per_byte": 1.0948117060829607,
+      "loss_by_position": {
+        "0-15": 3.334233276163748,
+        "16-31": 3.0998333323300606,
+        "32-47": 3.0577828585212083,
+        "48-63": 3.063993278008984,
+        "64-79": 3.050879869689663,
+        "80-95": 3.0458291014058605,
+        "96-111": 3.0501474172188923,
+        "112-127": 3.0704898029824177
+      }
+    }
+  },
+  "samples": {
+    "Once upon a time": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big, red ball. The ball"
+  }
+}
