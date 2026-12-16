@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -68,12 +69,25 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--compile", action="store_true",
                    help="torch.compile the model (faster, but can be flaky on Windows)")
+    p.add_argument("--allow-cpu", action="store_true",
+                   help="train on the CPU even though it would take days (fine for the smoke harness)")
     args = p.parse_args()
+    # Print every line straight away, even when output goes to a file or an
+    # IDE pane, where Python would otherwise hold it back in a buffer.
+    sys.stdout.reconfigure(line_buffering=True)
 
     harness = load_harness(args.harness)
     mcfg = load_model_config(args.model_config)
     t = training_settings(harness, mcfg)
     device = torch.device(args.device)
+    print(f"PyTorch {torch.__version__}, device: "
+          f"{torch.cuda.get_device_name() if device.type == 'cuda' else 'CPU'}")
+    if device.type == "cpu" and harness["name"] != "smoke" and not args.allow_cpu:
+        sys.exit("No CUDA GPU found, and this run would take days on the CPU. If you have an "
+                 "NVIDIA GPU, your PyTorch is probably the CPU-only build: reinstall it with "
+                 "the CUDA command from https://pytorch.org/get-started/locally/ and check with\n"
+                 "    python -c \"import torch; print(torch.cuda.is_available())\"\n"
+                 "(Pass --allow-cpu to train on the CPU anyway.)")
     meta = data.load_meta(harness)
     if meta["vocab_size"] != harness["data"]["vocab_size"]:
         raise ValueError("tokenizer vocab size does not match the harness config")
@@ -83,6 +97,7 @@ def main():
     model = budget.build(mcfg, harness)
     info = budget.plan(model, mcfg, harness)       # raises BudgetError if off budget
     steps = info["steps"]
+    print("measuring FLOPs per step...")
     print(f"{mcfg['name']} seed {args.seed}: {info['params']:,} params, "
           f"{steps:,} steps, {info['tokens'] / 1e6:.0f}M tokens, "
           f"{info['train_flops']:.2e} FLOPs")
@@ -134,11 +149,17 @@ def main():
         log_loss += loss_value
 
         done = step + 1
+        if done in (1, 5, 10):
+            # A few early lines, so you can see it running and how fast. The
+            # first step is slow (warm-up), so trust the speed from step 10.
+            print(f"step {done:>6}/{steps}  loss {loss_value:.4f}  lr {lr:.2e}  "
+                  f"{done * t['batch_size'] * t['seq_len'] / train_time:,.0f} tok/s")
         if done % 50 == 0 or done == steps:
             n = 50 if done % 50 == 0 else done % 50
             tok_s = done * t["batch_size"] * t["seq_len"] / train_time
             print(f"step {done:>6}/{steps}  loss {log_loss / n:.4f}  lr {lr:.2e}  "
-                  f"{tok_s:,.0f} tok/s  {done * info['flops_per_step'] / train_time / 1e12:.1f} TFLOP/s")
+                  f"{tok_s:,.0f} tok/s  {done * info['flops_per_step'] / train_time / 1e12:.1f} TFLOP/s  "
+                  f"(~{(steps - done) * train_time / done / 3600:.1f} h left)")
             log_loss = 0.0
         if done in eval_steps:
             val_loss, _ = evaluate(model, val_x, val_y, device, micro, autocast_dtype)
