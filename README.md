@@ -25,6 +25,7 @@ model) on TinyStories.
 attention/        YOUR code: attention.py (your MultiHeadAttention) and its tests
 models/           one file per architecture, all with forward(tokens) -> logits
   baseline.py       decoder-only Transformer built from the template, using your attention
+  gpt.py            second baseline: your attention, unchanged, with the GPT-1..3 plumbing
   fused_attention.py  optional: your projections + PyTorch's fused attention kernel
 harness/          the frozen machinery, the same for every model
   data.py           download, tokenizer, token files, seeded data order
@@ -50,7 +51,7 @@ collecting results. New architectures go in `models/` with a config in
 # 1. PyTorch with CUDA: pick the command for your OS and CUDA at https://pytorch.org/get-started/locally/
 # 2. the rest
 pip install -r requirements.txt
-pytest                      # 17 checks, including your attention tests
+pytest                      # 28 checks, including your attention tests
 ```
 
 ## Running
@@ -120,6 +121,20 @@ once and look at the tokens/s it prints: if runs are too slow, lower
   comparing them at one fixed lr can be unfair to one of them. For a serious
   comparison, sweep `overrides: {lr: ...}` over the same few values for every
   model (on one seed), then run the best value on all seeds.
+
+## The two baselines
+
+- `baseline` (`configs/models/baseline.yaml`): the "Attention Is All You Need"
+  decoder with pre-norm and tied embeddings.
+- `gpt` (`configs/models/gpt.yaml`): the same attention (yours, unchanged) with
+  the non-attention changes from GPT-1 to GPT-3: GELU, learned positions, no
+  embedding scaling, normal(0, 0.02) init and GPT-2's scaled residual
+  projections. The table at the top of `models/gpt.py` lists every
+  difference. GPT-3's sparse attention layers are left out, because they
+  change the attention.
+
+Compare a new architecture against both. If it beats `baseline` but not
+`gpt`, its gain probably came from the plumbing, not from its attention.
 
 ## Adding an architecture
 

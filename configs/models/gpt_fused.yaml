@@ -1,0 +1,34 @@
+# Same model as gpt.yaml, but the softmax(QK^T)V core runs in PyTorch's fused
+# kernel (faster, same maths). Use it to check your attention and for speed.
+#
+# GPT-style second baseline: YOUR attention (attention/attention.py), unchanged,
+# with the non-attention changes from GPT-1 to GPT-3 (see models/gpt.py):
+# GELU, learned positions, no embedding scaling, normal(0, 0.02) init with
+# GPT-2's scaled residual projections.
+# Check its size against the budget with:
+#     python -m harness.budget configs/models/gpt_fused.yaml
+
+name: gpt-fused              # label used in results tables
+model: gpt                   # key in models/__init__.py MODELS
+kwargs:
+  attention: fused           # PyTorch fused kernel around your projections (see models/fused_attention.py)
+  d_model: 512
+  num_heads: 8
+  num_layers: 8
+  d_ff: 2088                 # down from baseline's 2112: the learned position table costs 262,144 params
+  init_std: 0.02             # GPT-1/2 init; residual projections get 0.02 / sqrt(2 * num_layers)
+
+# Memory only, not fairness: the harness's batch of 64 windows is split into
+# micro-batches of this size and the gradients are summed, so the maths is the
+# same for any value that divides 64. Lower it if you run out of GPU memory.
+micro_batch_size: 16
+
+# Charge this run the FLOPs of the plain version of the same model, so it gets
+# exactly the same number of steps and only the wall-clock time differs.
+count_flops_with:
+  attention: mine
+
+# Settings you may tune per architecture (only lr for now). The init differs
+# from baseline's, which can move the best lr, so sweep it the same way as for
+# the baseline, for example {3e-4, 1e-3, 3e-3}, and compare the best of each.
+overrides: {}
